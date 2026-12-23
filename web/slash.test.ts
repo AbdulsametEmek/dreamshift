@@ -91,3 +91,13 @@ test("shownCommands keeps a long description and argument hint whole at their li
   assert.equal(c.description, "d".repeat(199));
   assert.equal(c.argumentHint, "h".repeat(79));
 });
+
+test("matchSlash ignores accents and the Turkish dotted İ, like every other search (web/search.ts)", () => {
+  const list = [
+    { name: "rapor", description: "İstanbul satış raporu", run: { kind: "agent" } },
+    { name: "übersicht", description: "Zusammenfassung", run: { kind: "agent" } },
+  ] as Parameters<typeof matchSlash>[1];
+  assert.deepEqual(matchSlash("istanbul", list).map((s) => s.name), ["rapor"]);
+  assert.deepEqual(matchSlash("satis", list).map((s) => s.name), ["rapor"]);
+  assert.deepEqual(matchSlash("uber", list).map((s) => s.name), ["übersicht"]);
+});

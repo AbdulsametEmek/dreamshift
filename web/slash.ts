@@ -5,6 +5,7 @@
 // server/runner.ts); before a session has one, the built-in list below. Pure, tested in slash.test.ts; shared with
 // the server (`shownCommands`).
 import { clip } from "./imagerefs.ts";
+import { fold } from "./search.ts";
 
 /** One command as Claude Code describes it (the SDK's SlashCommand). */
 export type SessionCommand = { name: string; description: string; argumentHint?: string; aliases?: string[]; builtin?: boolean };
@@ -92,15 +93,15 @@ export function slashQuery(draft: string): string | null {
 
 /** Commands for what was typed: name starts first, then an alias that starts so, then the name or description contains it. */
 export function matchSlash(query: string, list: Slash[]): Slash[] {
-  const q = query.toLowerCase();
+  const q = fold(query);
   if (!q) return list;
   const rank = (s: Slash) => {
-    const n = s.name.toLowerCase();
+    const n = fold(s.name);
     if (n.startsWith(q)) return 0;
-    if (s.aliases?.some((a) => a.toLowerCase().startsWith(q))) return 1;
+    if (s.aliases?.some((a) => fold(a).startsWith(q))) return 1;
     if (n.includes(q)) return 2;
     // The text only from three letters on: "/re" should not list every command with "re" somewhere in its text.
-    if (q.length >= 3 && s.description.toLowerCase().includes(q)) return 3;
+    if (q.length >= 3 && fold(s.description).includes(q)) return 3;
     return 9;
   };
   return list
